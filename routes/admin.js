@@ -28,9 +28,20 @@ const usedcars=mongoose.Schema({
     varient:String,
     engine:String,
     type:String,
-    make:String
+    make:String,
+    milliage:String,
+    bodycondition:String,
+    enginecondition:String
 })
 const usedcarreg=mongoose.model('usedcars',usedcars)
+const autopart=mongoose.Schema({
+    img:String,
+    price:Number,
+    year:String,
+    modal:String,
+    varient:String
+})
+const autopartreg=mongoose.model('autopart',autopart)
 router.post('/getlogin',(req,res)=>{
     console.log('login apicar')
     const logininfo=req.body
@@ -144,12 +155,172 @@ router.post('/usedcarinsert',(req,res)=>{
             varient:usedcarinfo.carvarient,
             engine:usedcarinfo.carengine,
             type:usedcarinfo.cartype,
-            make:usedcarinfo.carmake
+            make:usedcarinfo.carmake,
+            milliage:usedcarinfo.carmilliage,
+            bodycondition:usedcarinfo.carbodycondition,
+            enginecondition:usedcarinfo.carenginecondition
         })
         regcar.save()
         res.json('successfully added')
        // res.redirect('/admin/dashboard/usedcarinsert')
     }
     
+})
+router.post('/findcars',(req,res)=>{
+   
+    const data=req.body;
+    console.log(data.carmodal)
+    if(!data)
+    {
+        res.json('car not found')
+    }else{
+        var findcar=mongoose.model('usedcars')
+        findcar.find({modal:data.carmodal}).then((result)=>{
+            if(result){
+
+                console.log(result)
+                return res.json({message:'found',result})
+            }else{
+                res.json('car not found')
+            }
+           
+        })
+    }
+
+})
+router.post('/getfilternewcar',(req,res)=>{
+
+
+    console.log('hello')
+    const data=req.body
+    console.log(data.filterdata)
+    if(!data){
+
+    }
+    else{
+        const newreg=mongoose.model('newcarinsert')
+        newreg.find({varient:data.filterdata}).then((result)=>{
+            console.log(result);
+            return res.json({result})
+        })
+    }
+    
+})
+router.post('/addautopart',(req,res)=>{
+   return res.redirect('/admin/dashboard/autostore/addpart')
+})
+router.post('/addpart',(req,res)=>{
+    console.log('addpart')
+    const data=req.body;
+    console.log(data.partprice)
+    if(!data.partprice||!data.partyear||!data.partmodal||!data.partvarient)
+    {
+        return res.json('invalid entity')
+    }
+    else{
+
+        var itmes=new autopartreg({
+            img:data.partimg,
+            year:data.partyear,
+            price:data.partprice,
+            modal:data.partmodal,
+            varient:data.partvarient
+        })
+        itmes.save()
+        return res.redirect('/admin/dashboard/autostore/addpart')
+    }
+    
+})
+router.get('/getautoparts',(req,res)=>{
+    console.log('get autopart')
+    autopartreg.find().then((result)=>{
+        console.log(result)
+        return res.json({result})
+    })
+})
+router.post('/filterautopart',(req,res)=>{
+    console.log('autopart filter')
+    const data=req.body;
+    console.log(data.filterdata)
+    if(!data)
+    {
+        res.json('data not found')
+    }else{
+        autopartreg.find({year:data.filterdata}).then((result)=>{
+            console.log(result)
+            res.json({result})
+        })
+    }
+})
+router.get('/getoveralldata',(req,res)=>{
+    console.log('overview')
+    newreg.countDocuments().then((result)=>{
+        console.log(result)
+        res.json({result})
+    })
+
+
+})
+router.post('/editpart',(req,res)=>{
+    console.log('edit')
+    return res.redirect('/admin/dashboard/autostore/editautopart')
+   // return res.json('hello')
+
+})
+router.post('/getcheckdata',(req,res)=>{
+    console.log('get check data')
+    const id=req.body
+    console.log(id.getid)
+    autopartreg.find({_id:id.getid}).then((result)=>{
+        console.log(result)
+        return res.json({result})
+
+    })
+})
+router.post('/updateautostore',(req,res)=>{
+    console.log('update autopart')
+    const part=req.body;
+    console.log(part.hid)
+    autopartreg.findOneAndUpdate({_id:part.hid},{price:part.partprice,year:part.partyear,modal:part.partmodal,varient:part.partvarient}).then((result)=>{
+        console.log(result)
+        res.json('successfully updated')
+    })
+})
+router.post('/getusedcar',(req,res)=>{
+    const value=req.body
+    console.log(value.info)
+    usedcarreg.find({_id:value.info}).then((result)=>{
+        console.log(result)
+        res.json({result})
+    })
+})
+router.post('/saveedit',(req,res)=>{
+    console.log('save')
+    const info=req.body
+    if(!info.editcarprice){
+        res.json('please fill complete form')
+    }else{
+        usedcarreg.findOneAndUpdate({_id:info.hid},{price:info.editcarprice,make:info.editcarmake,modal:info.editcarmodal,varient:info.editcarvarient,engine:info.editcarengine,type:info.cartype,milliage:info.editcarmilliage,bodycondition:info.editbodycondition,enginecondition:info.editenginecondition}).then((result)=>{
+            console.log(result)
+            return res.json('edit successfully')
+        })
+    }
+})
+router.post('/fetchnewcar',(req,res)=>{
+    console.log('fetch new car')
+    const data=req.body
+    console.log(data.hid)
+    newreg.find({_id:data.hid}).then((result)=>{
+        console.log(result)
+       return res.json({result})
+    })
+
+})
+router.post('/savenwcaredit',(req,res)=>{
+    console.log('save new car')
+})
+router.post('/addbike',(req,res)=>{
+    console.log('bike add')
+    return res.redirect('/admin/dashboard/bikes/newbike')
 })
 module.exports=router
