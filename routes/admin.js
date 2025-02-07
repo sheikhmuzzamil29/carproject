@@ -42,6 +42,16 @@ const autopart=mongoose.Schema({
     varient:String
 })
 const autopartreg=mongoose.model('autopart',autopart)
+const bike=mongoose.Schema({
+    bike_img:String,
+    bike_price:Number,
+    bike_modal:String,
+    bike_make:String,
+    bike_varient:String,
+    bike_engine:String,
+    bike_color:String
+})
+const bike_reg=mongoose.model('newbike',bike)
 router.post('/getlogin',(req,res)=>{
     console.log('login apicar')
     const logininfo=req.body
@@ -322,5 +332,32 @@ router.post('/savenwcaredit',(req,res)=>{
 router.post('/addbike',(req,res)=>{
     console.log('bike add')
     return res.redirect('/admin/dashboard/bikes/newbike')
+})
+router.post('/newbikereg',(req,res)=>{
+    console.log('bike register')
+    const data=req.body
+    if(!data.bikeprice||!data.bikemodal||!data.bikemake||!data.bikevarient)
+    {
+        return ('please fill all entites')
+    }else{
+        const newbikereg=new bike_reg({
+            bike_img:data.bikeimg,
+            bike_price:data.bikeprice,
+            bike_make:data.bikemake,
+            bike_modal:data.bikemodal,
+            bike_varient:data.bikevarient,
+            bike_engine:data.bike_engine,
+            bike_color:data.bikecolor
+        })
+        newbikereg.save()
+        return res.json('successfully added bike')
+    }
+})
+router.get('/getallbikes',(req,res)=>{
+    console.log('get all bikes')
+    bike_reg.find().then((result)=>{
+        console.log(result)
+        return res.json({result})
+    })
 })
 module.exports=router
