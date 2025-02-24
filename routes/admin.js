@@ -360,4 +360,29 @@ router.get('/getallbikes',(req,res)=>{
         return res.json({result})
     })
 })
+router.post('/checkbikedata',(req,res)=>{
+    console.log('check bike data')
+    const data=req.body
+    console.log(data.getid)
+    bike_reg.find({_id:data.getid}).then((result)=>{
+        console.log(result)
+        return res.json({result})
+
+    })
+})
+router.post('/editbikes',(req,res)=>{
+    console.log('edit bikes')
+    const data=req.body
+    console.log(data.hid)
+    if(!data)
+    {
+        res.json('invalid information')
+    }
+    else{
+        bike_reg.findOneAndUpdate({_id:data.hid},{bike_img:data.bikeimg,bike_price:data.bikeprice,bike_modal:data.bikemodal,bike_make:data.bikename,bike_varient:data.bikevarient,bike_engine:data.bike_engine}).then((result)=>{
+            console.log(result)
+            res.json('successfully updated')
+        })
+    }
+})
 module.exports=router
