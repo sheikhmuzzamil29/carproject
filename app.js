@@ -7,6 +7,7 @@ var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var adminrouter=require('./routes/admin');
 const bodyParser = require('body-parser');
+const session=require('express-session')
 const cors=require('cors')
 var app = express();
 // view engine setup
@@ -20,7 +21,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
-
+app.use(session({
+  secret:'mykey',
+  resave:false,
+  saveUninitialized:true
+}))
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/admin',adminrouter);

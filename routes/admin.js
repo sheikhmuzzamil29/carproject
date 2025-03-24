@@ -5,7 +5,8 @@ mongoose.connect('mongodb://localhost:27017/cardb')
 const adminuser= new mongoose.Schema({
 
     email:String,
-    password:String
+    password:String,
+    account_type:String
 })
    
 const registerscheme=mongoose.model('adminusers',adminuser)
@@ -52,20 +53,50 @@ const bike=mongoose.Schema({
     bike_color:String
 })
 const bike_reg=mongoose.model('newbike',bike)
+const postdb=mongoose.Schema({
+    post_title:String,
+    post_desc:String,
+    post_img:String,
+    post_price:Number,
+    post_date:String
+})
+const post_reg=mongoose.model('posts',postdb)
 router.post('/getlogin',(req,res)=>{
     console.log('login apicar')
+    
     const logininfo=req.body
     if(!logininfo.uname||!logininfo.upass)
     {
         res.json('invalid login')
     }
     else{
+       
         const loginusers=mongoose.model('adminusers')
-        loginusers.findOne({email:logininfo.uname}||{password:logininfo.upass}).then((result)=>{
-            console.log(result)
+        loginusers.findOne({email:logininfo.uname}||{password:logininfo.upass}||{account_type:logininfo.account}).then((result)=>{
+            //console.log(result.email)
+            if(result)
+            {
+                req.session.user={id:1,username:result.email}
             res.redirect('/admin/dashboard/home')
             //res.json('successfully login')
+            }else{
+                res.json({message:'failed',result})
+            }
+            
         })
+    }
+})
+router.get('/profile',(req,res)=>{
+    console.log('profile')
+    const profile=req.session.user;
+    if(profile)
+    {
+        console.log(profile)
+         res.json({message:'welcome',profile})
+    }
+    else{
+        console.log(profile)
+       res.json({message:'failed',profile})
     }
 })
 router.post('/getregister',(req,res)=>{
@@ -84,6 +115,7 @@ router.post('/getregister',(req,res)=>{
             const reginfo=new registerscheme({
                 email:reg.email,
                 password:reg.password,
+                account_type:reg.account
             });
             reginfo.save()
             console.log('successfull login')
@@ -383,6 +415,33 @@ router.post('/editbikes',(req,res)=>{
             console.log(result)
             res.json('successfully updated')
         })
+    }
+})
+router.get('/getadpost',(req,res)=>{
+    console.log('adpost router')
+    post_reg.find().then((result)=>{
+        console.log(result)
+        return res.json({result})
+    })
+    
+})
+router.post('/postad',(req,res)=>{
+    console.log('post ad')
+    const data=req.body
+    if(!data){
+        res.json('invalid information')
+    }else
+    {
+
+        const create=new post_reg({
+            post_title:data.pt,
+            post_desc:data.post_desc,
+            post_img:data.postimg,
+            post_price:data.postprice,
+            post_date:data.postdt
+        }) 
+        create.save()
+        return res.json('post are uploaded')
     }
 })
 module.exports=router
