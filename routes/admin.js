@@ -76,9 +76,16 @@ router.post('/getlogin',(req,res)=>{
             //console.log(result.email)
             if(result)
             {
-                req.session.user={id:1,username:result.email}
+                if(result.account_type=='admin')
+                {
+                req.session.user={id:result._id,username:result.email,accounttype:result.account_type}
             res.redirect('/admin/dashboard/home')
             //res.json('successfully login')
+                }
+                else{
+                    req.session.user={id:result._id,username:result.email,accounttype:result.account_type}
+            res.redirect('/users/dashboard/home')
+                }
             }else{
                 res.json({message:'failed',result})
             }
@@ -443,5 +450,10 @@ router.post('/postad',(req,res)=>{
         create.save()
         return res.json('post are uploaded')
     }
+})
+router.post('/logout',(req,res)=>{
+    console.log('logout')
+    req.session.destroy()
+    return res.redirect('/login')
 })
 module.exports=router
