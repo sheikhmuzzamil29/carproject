@@ -8,6 +8,7 @@ var usersRouter = require('./routes/users');
 var adminrouter=require('./routes/admin');
 const bodyParser = require('body-parser');
 const session=require('express-session')
+
 const cors=require('cors')
 var app = express();
 // view engine setup
