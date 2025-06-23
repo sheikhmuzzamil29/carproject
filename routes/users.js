@@ -108,5 +108,25 @@ router.get('/execute-payment', (req, res) => {
     }
   });
 });
+router.post('/getuserpart',(req,res)=>{
+  console.log('get user part router')
+  const data=req.body
+  console.log(data.searchinfo)
+  const partmodal=mongoose.model('autopart')
+  partmodal.find({varient:data.searchinfo}).then((result)=>{
+    console.log(result)
+    res.json({result})
+  })
+})
+router.post('/getsearch',(req,res)=>{
+  console.log("get search bikes")
+  const data=req.body
+  console.log(data.getdata)
+  const bike_reg=mongoose.model('newbike')
+  bike_reg.find({bike_make:data.getdata}).then((result)=>{
+    console.log(result)
+    res.json({result})
+  })
+})
 
 module.exports = router;
